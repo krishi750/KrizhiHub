@@ -119,6 +119,11 @@ TabEvents:CreateToggle({
 })
 
 -- TAB 3: EGGS
+l-- Add this inside your existing script, or integrate it into your Tabs structure.
+-- This expands the Eggs & Crates tabs to include complete Auto-Delete management
+-- linked directly with client data and remote network structures.
+
+-- TAB 3: EGGS (Expanded with Auto-Delete Management)
 local TabEggs = Window:CreateTab("Eggs", "box")
 
 TabEggs:CreateInput({
@@ -196,6 +201,39 @@ TabEggs:CreateToggle({
     end,
 })
 
+TabEggs:CreateSection("Auto-Delete Settings")
+
+TabEggs:CreateInput({
+    Name = "Pet Name for Auto-Delete",
+    PlaceholderText = "e.g. Dominus Formidulosus",
+    RemoveTextAfterFocusLost = false,
+    Flag = "AutoDeletePetInputFlag",
+    Callback = function(Text)
+        getgenv().AutoDeletePetInput = Text
+    end,
+})
+
+TabEggs:CreateToggle({
+    Name = "Enable Auto-Delete for Target Pet",
+    CurrentValue = false,
+    Flag = "AutoDeleteToggle",
+    Callback = function(bool)
+        getgenv().autodeleteactive = bool
+        task.spawn(function()
+            while getgenv().autodeleteactive do
+                pcall(function()
+                    local petTarget = tostring(getgenv().AutoDeletePetInput or ""):gsub("^%s+", ""):gsub("%s+$", "")
+                    if petTarget ~= "" then
+                        -- Communicates with the native AutoDelete structure found in HotkeyService
+                        game:GetService("ReplicatedStorage").NetworkRemoteEvent:FireServer("AutoDelete", petTarget, true)
+                    end
+                end)
+                task.wait(1)
+            end
+        end)
+    end,
+})
+
 TabEggs:CreateButton({
     Name = "Remove Egg Animation",
     Callback = function()
@@ -210,7 +248,7 @@ TabEggs:CreateButton({
     end,
 })
 
--- TAB 4: CRATES
+-- TAB 4: CRATES (Expanded with Auto-Delete Management)
 local TabCrates = Window:CreateTab("Crates", "archive")
 
 TabCrates:CreateInput({
@@ -288,38 +326,37 @@ TabCrates:CreateToggle({
     end,
 })
 
--- TAB 5: EXTRAS!
-local TabExtras = Window:CreateTab("Extras!", "star")
+TabCrates:CreateSection("Auto-Delete Settings")
 
-TabExtras:CreateButton({
-    Name = "Open Stats",
-    Callback = function()
-        pcall(function()
-            local leaderstats = LocalPlayer:FindFirstChild("leaderstats")
-            local bubblingStat = leaderstats and (leaderstats:FindFirstChild("Bubbles") or leaderstats:FindFirstChild("Bubbling"))
-            local eggsStat = leaderstats and (leaderstats:FindFirstChild("Eggs") or leaderstats:FindFirstChild("EggsOpened"))
-            
-            local textContent = "Session Stats:\n"
-            if bubblingStat then
-                textContent = textContent .. "Bubbles: " .. tostring(bubblingStat.Value) .. "\n"
-            else
-                textContent = textContent .. "Bubbles: Stat not found\n"
+TabCrates:CreateInput({
+    Name = "Item Name for Auto-Delete",
+    PlaceholderText = "e.g. Crate Pet Name",
+    RemoveTextAfterFocusLost = false,
+    Flag = "AutoDeleteCrateInputFlag",
+    Callback = function(Text)
+        getgenv().AutoDeleteCrateInput = Text
+    end,
+})
+
+TabCrates:CreateToggle({
+    Name = "Enable Auto-Delete for Target Crate Item",
+    CurrentValue = false,
+    Flag = "AutoDeleteCrateToggle",
+    Callback = function(bool)
+        getgenv().autodeletecrateactive = bool
+        task.spawn(function()
+            while getgenv().autodeletecrateactive do
+                pcall(function()
+                    local itemTarget = tostring(getgenv().AutoDeleteCrateInput or ""):gsub("^%s+", ""):gsub("%s+$", "")
+                    if itemTarget ~= "" then
+                        game:GetService("ReplicatedStorage").NetworkRemoteEvent:FireServer("AutoDelete", itemTarget, true)
+                    end
+                end)
+                task.wait(1)
             end
-            
-            if eggsStat then
-                textContent = textContent .. "Eggs Opened: " .. tostring(eggsStat.Value)
-            else
-                textContent = textContent .. "Eggs Opened: Stat not found"
-            end
-            
-            Rayfield:Notify({
-                Title = "Player Stats",
-                Content = textContent,
-                Duration = 6,
-                Image = 4483362458,
-            })
         end)
     end,
+})
 })
 
 Rayfield:LoadConfiguration()
