@@ -119,11 +119,6 @@ TabEvents:CreateToggle({
 })
 
 -- TAB 3: EGGS
-l-- Add this inside your existing script, or integrate it into your Tabs structure.
--- This expands the Eggs & Crates tabs to include complete Auto-Delete management
--- linked directly with client data and remote network structures.
-
--- TAB 3: EGGS (Expanded with Auto-Delete Management)
 local TabEggs = Window:CreateTab("Eggs", "box")
 
 TabEggs:CreateInput({
@@ -224,7 +219,6 @@ TabEggs:CreateToggle({
                 pcall(function()
                     local petTarget = tostring(getgenv().AutoDeletePetInput or ""):gsub("^%s+", ""):gsub("%s+$", "")
                     if petTarget ~= "" then
-                        -- Communicates with the native AutoDelete structure found in HotkeyService
                         game:GetService("ReplicatedStorage").NetworkRemoteEvent:FireServer("AutoDelete", petTarget, true)
                     end
                 end)
@@ -248,7 +242,7 @@ TabEggs:CreateButton({
     end,
 })
 
--- TAB 4: CRATES (Expanded with Auto-Delete Management)
+-- TAB 4: CRATES
 local TabCrates = Window:CreateTab("Crates", "archive")
 
 TabCrates:CreateInput({
@@ -357,6 +351,39 @@ TabCrates:CreateToggle({
         end)
     end,
 })
+
+-- TAB 5: EXTRAS!
+local TabExtras = Window:CreateTab("Extras!", "star")
+
+TabExtras:CreateButton({
+    Name = "Open Stats",
+    Callback = function()
+        pcall(function()
+            local leaderstats = LocalPlayer:FindFirstChild("leaderstats")
+            local bubblingStat = leaderstats and (leaderstats:FindFirstChild("Bubbles") or leaderstats:FindFirstChild("Bubbling"))
+            local eggsStat = leaderstats and (leaderstats:FindFirstChild("Eggs") or leaderstats:FindFirstChild("EggsOpened"))
+            
+            local textContent = "Session Stats:\n"
+            if bubblingStat then
+                textContent = textContent .. "Bubbles: " .. tostring(bubblingStat.Value) .. "\n"
+            else
+                textContent = textContent .. "Bubbles: Stat not found\n"
+            end
+            
+            if eggsStat then
+                textContent = textContent .. "Eggs Opened: " .. tostring(eggsStat.Value)
+            else
+                textContent = textContent .. "Eggs Opened: Stat not found"
+            end
+            
+            Rayfield:Notify({
+                Title = "Player Stats",
+                Content = textContent,
+                Duration = 6,
+                Image = 4483362458,
+            })
+        end)
+    end,
 })
 
 Rayfield:LoadConfiguration()
